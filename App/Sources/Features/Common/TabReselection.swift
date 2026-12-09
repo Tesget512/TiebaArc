@@ -6,6 +6,11 @@ enum TabReselectionPolicy {
                                hasPresentedController: Bool) -> Bool {
         isSelected && depth == 1 && !isTransitioning && !hasPresentedController
     }
+
+    static func shouldPopToRoot(isSelected: Bool, depth: Int, isTransitioning: Bool,
+                                hasPresentedController: Bool) -> Bool {
+        isSelected && depth > 1 && !isTransitioning && !hasPresentedController
+    }
 }
 
 struct TabReselectionState {
@@ -21,11 +26,11 @@ struct TabReselectionState {
 
     mutating func select(isLoading: Bool) -> Action {
         // A finger can interrupt scrollToTop. A later tap must be able to resume it.
-        guard phase != .refreshing else { return .ignore }
         if offset > 8 {
-            phase = .returningToTop
+            if phase != .refreshing { phase = .returningToTop }
             return .scrollToTop
         }
+        guard phase != .refreshing else { return .ignore }
         guard !isLoading else { return .ignore }
         phase = .refreshing
         return .refresh
@@ -76,7 +81,6 @@ struct RootTabScrollView<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var reselection = TabReselectionState()
     @State private var refreshingFromTab = false
-    @State private var isVisible = false
     @State private var coordinateSpace = UUID()
     @State private var topAnchor = UUID()
 
@@ -94,10 +98,8 @@ struct RootTabScrollView<Content: View>: View {
             }
             .coordinateSpace(name: coordinateSpace)
             .modifier(RootTabScrollObserver { reselection.observe(offset: $0) })
-            .onAppear { isVisible = true }
-            .onDisappear { isVisible = false }
             .onReceive(NotificationCenter.default.publisher(for: TabReselectionCenter.notification)) { event in
-                guard isVisible, event.userInfo?["tab"] as? Int == tab else { return }
+                guard event.userInfo?["tab"] as? Int == tab else { return }
                 switch reselection.select(isLoading: isRefreshing) {
                 case .ignore:
                     break

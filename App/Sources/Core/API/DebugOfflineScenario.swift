@@ -329,6 +329,8 @@ enum DebugOfflineScenario {
         value.forumInfo.id = forumID
         value.forumInfo.name = value.forumName
         value.forumInfo.avatar = imageURL("forum")
+        value.forumInfo.memberNum = 31_000
+        value.forumInfo.postNum = 91_000
         value.author = user()
         value.authorID = value.author.id
         value.replyNum = 8

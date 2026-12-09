@@ -1,14 +1,14 @@
 {
-  "tag_name": "1.1.5",
-  "build_number": 11,
-  "summary": "更新检查现在同时核对营销版本与内部构建号，所有 1.1.4 用户均可正常收到本次更新提示。",
-  "body": "# TiebaArc 1.1.5 Release Note\n\n本次更新完善版本检测，确保后续修复能够稳定送达用户。\n\n## 修复\n\n### 更新检查\n\n- 更新检查现在会同时核对营销版本与内部构建号，同一版本号下的后续修复也能正常提示。\n- 本次版本提升至 1.1.5，所有 1.1.4 用户均可正常收到更新提示。\n",
-  "html_url": "https://github.com/Tesget512/TiebaArc/releases/tag/1.1.5",
+  "tag_name": "1.1.6",
+  "build_number": 12,
+  "summary": "修复吧内排序、刷新与紧凑图片裁切，优化楼中楼间距和 iPad 浏览布局，并新增首页吧名层级显示开关。",
+  "body": "# TiebaArc 1.1.6 Release Note\n\n本次更新集中修复吧内浏览体验，并补充首页吧名层级显示。\n\n## 修复\n\n### 吧内浏览\n\n- 修复“按发帖时间”排序可能被旧帖插入的问题，列表时间现在与当前排序方式一致。\n- 缩短吧页下拉刷新距离，并在右下角新增可随滚动自动隐藏的 Liquid Glass 刷新按钮。\n- 修复紧凑缩略图和多图网格在窄宽度下被横向裁切。\n- 修复带楼中楼回复的楼层间距不一致。\n- 重按“发现”现在可从子页面返回首页，并在首页回顶或刷新。\n\n### iPad 与首页\n\n- 改善 iPadOS 17/18 和窄分屏下的导航与卡片宽度适配。\n- 新增“吧名层级显示”开关，可在设置向导、设置页与首页菜单中控制；开启后使用吧图标和吧名作为主视觉，同时保留用户名和时间。\n",
+  "html_url": "https://github.com/Tesget512/TiebaArc/releases/tag/1.1.6",
   "assets": [
     {
-      "name": "TiebaArc-1.1.5-adhoc.ipa",
-      "browser_download_url": "https://github.com/Tesget512/TiebaArc/releases/download/1.1.5/TiebaArc-1.1.5-adhoc.ipa",
-      "size": 9552773
+      "name": "TiebaArc-1.1.6-adhoc.ipa",
+      "browser_download_url": "https://github.com/Tesget512/TiebaArc/releases/download/1.1.6/TiebaArc-1.1.6-adhoc.ipa",
+      "size": null
     }
   ]
 }

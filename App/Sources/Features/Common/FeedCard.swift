@@ -132,6 +132,7 @@ struct FeedCard: View {
     var dislikeReasons: [Tieba_DislikeReason] = []
     var onDislike: (() -> Void)?
     var presentation: FeedCardPresentation = .compact
+    var displayTime: ThreadDisplayTime = .lastReply
     @Bindable private var prefs = AppPreferences.shared
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -186,22 +187,7 @@ struct FeedCard: View {
         TiebaRouteLink(value: navigationContext.threadRoute(
             for: thread, forumAvatar: ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "")) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    AvatarView(url: thread.authorAvatarURL, size: 30, allowsRetry: false)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(displayAuthorName)
-                            .font(.subheadline.weight(.medium))
-                            .lineLimit(1)
-                            .foregroundStyle(.primary)
-                        HStack(spacing: 6) {
-                            if !thread.forumName.isEmpty { Text(forumDisplayName(thread.forumName)).lineLimit(1) }
-                            Text(thread.relativeTime).lineLimit(1)
-                        }
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                }
+                regularHeader
                 content(summary: summary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if showsCover {
@@ -247,42 +233,209 @@ struct FeedCard: View {
     }
 
     private var header: some View {
-        HStack(spacing: 8) {
-            TiebaRouteLink(value: AppRoute.user(uid: thread.authorID != 0 ? thread.authorID : thread.author.id)) {
-                AvatarView(url: thread.authorAvatarURL, size: 36, allowsRetry: false)
-            }
-            .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 2) {
-                TiebaRouteLink(value: navigationContext.threadRoute(for: thread)) {
-                    Text(displayAuthorName)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+        Group {
+            if usesForumNameHierarchy {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        forumAvatarForHeader(interactive: true, size: 48)
+                        VStack(alignment: .leading, spacing: 3) {
+                            forumNameHierarchyLabel
+                                .font(.title3.weight(.bold))
+                            forumStatistics
+                        }
+                        Spacer(minLength: 0)
+                        actionMenu
+                    }
+                    authorAndTimeRow
                 }
-                .buttonStyle(.plain)
-                HStack(spacing: 6) {
-                    if !thread.forumName.isEmpty {
-                        if let route = navigationContext.forumRoute(
-                            for: thread, cachedAvatar: ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "") {
-                            TiebaRouteLink(value: route) {
-                                CommunityBadge(title: forumDisplayName(thread.forumName))
-                                    .lineLimit(1)
-                            }
-                            .buttonStyle(.plain)
-                        } else {
-                            CommunityBadge(title: forumDisplayName(thread.forumName))
-                                .lineLimit(1)
+            } else {
+                HStack(spacing: 8) {
+                    authorAvatar
+                    VStack(alignment: .leading, spacing: 2) {
+                        threadAuthorLink
+                        HStack(spacing: 6) {
+                            forumBadge
+                            displayTimeText
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    Text(thread.relativeTime)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Spacer()
+                    actionMenu
                 }
             }
-            Spacer()
-            actionMenu
         }
+    }
+
+    private var regularHeader: some View {
+        VStack(alignment: .leading, spacing: usesForumNameHierarchy ? 8 : 0) {
+            if usesForumNameHierarchy {
+                HStack(spacing: 10) {
+                    forumAvatarForHeader(interactive: false, size: 42)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(forumDisplayName(thread.forumName))
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        forumStatistics
+                    }
+                    Spacer(minLength: 0)
+                }
+                hierarchyAuthorLine
+            } else {
+                HStack(spacing: 8) {
+                    AvatarView(url: thread.authorAvatarURL, size: 30, allowsRetry: false)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(displayAuthorName)
+                            .font(.subheadline.weight(.medium))
+                            .lineLimit(1)
+                            .foregroundStyle(.primary)
+                        HStack(spacing: 6) {
+                            if !thread.forumName.isEmpty {
+                                Text(forumDisplayName(thread.forumName)).lineLimit(1)
+                            }
+                            displayTimeText.lineLimit(1)
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+    }
+
+    private var hierarchyAuthorLine: some View {
+        HStack(spacing: 6) {
+            threadAuthorLink
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: 180, alignment: .leading)
+            Text("·")
+                .foregroundStyle(.tertiary)
+            displayTimeText
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var usesForumNameHierarchy: Bool {
+        prefs.showFeedForumNameHierarchy && currentForumName == nil
+            && !thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var displayTimeText: Text {
+        Text(thread.relativeTime(for: displayTime))
+    }
+
+    private var authorAvatar: some View {
+        TiebaRouteLink(value: AppRoute.user(uid: thread.authorID != 0 ? thread.authorID : thread.author.id)) {
+            AvatarView(url: thread.authorAvatarURL, size: 36, allowsRetry: false)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var authorAndTimeRow: some View {
+        hierarchyAuthorLine
+    }
+
+    private var threadAuthorLink: some View {
+        TiebaRouteLink(value: navigationContext.threadRoute(for: thread)) {
+            Text(displayAuthorName)
+                .font(.subheadline.weight(.medium))
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var forumBadge: some View {
+        if !thread.forumName.isEmpty {
+            if let route = navigationContext.forumRoute(
+                for: thread,
+                cachedAvatar: ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "") {
+                TiebaRouteLink(value: route) {
+                    CommunityBadge(title: forumDisplayName(thread.forumName))
+                        .lineLimit(1)
+                }
+                .buttonStyle(.plain)
+            } else {
+                CommunityBadge(title: forumDisplayName(thread.forumName))
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var forumNameHierarchyLabel: some View {
+        if let route = navigationContext.forumRoute(
+            for: thread,
+            cachedAvatar: ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "") {
+            TiebaRouteLink(value: route) {
+                Text(forumDisplayName(thread.forumName))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            Text(forumDisplayName(thread.forumName))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+        }
+    }
+
+    private var forumStatistics: some View {
+        let members = max(0, Int64(thread.forumInfo.memberNum))
+        let posts = max(0, Int64(thread.forumInfo.postNum))
+        return Group {
+            if members > 0 || posts > 0 {
+                Text("关注 \(shortNum(members)) · 帖子 \(shortNum(posts))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func forumAvatarForHeader(interactive: Bool, size: CGFloat) -> some View {
+        let avatar = forumHeaderAvatar(size: size)
+        if interactive {
+            if let route = navigationContext.forumRoute(
+                for: thread,
+                cachedAvatar: ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "") {
+                TiebaRouteLink(value: route) { avatar }
+                    .buttonStyle(.plain)
+            } else {
+                avatar
+            }
+        } else {
+            avatar
+        }
+    }
+
+    private func forumHeaderAvatar(size: CGFloat) -> some View {
+        let raw = thread.forumInfo.avatar.isEmpty
+            ? (ForumAvatarCache.shared.url(for: thread.forumName)?.absoluteString ?? "")
+            : thread.forumInfo.avatar
+        return ZStack {
+            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+                .fill(Color.accentColor.opacity(0.12))
+            Text(String(forumDisplayName(thread.forumName).prefix(1)))
+                .font(.system(size: size * 0.38, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+            if let url = tiebaImageURL(raw) {
+                RemoteImage(url: url, allowsRetry: false)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+        .accessibilityHidden(true)
     }
 
     private var actionMenu: some View {
@@ -556,6 +709,7 @@ struct FeedCard: View {
 struct ThreadListView: View {
     let threads: [Tieba_ThreadInfo]
     var currentForumName: String? = nil
+    var displayTime: ThreadDisplayTime = .lastReply
     var isLoadingMore: Bool = false
     /// 是否在末尾展示"加载更多"（由外部 `onLoadMore` 驱动）
     var onLoadMore: (() async -> Void)?
@@ -567,6 +721,14 @@ struct ThreadListView: View {
     @Environment(\.tiebaWindowSize) private var windowSize
     @ObservedObject private var blocker = BlockManager.shared
     @State private var visibleRows: [BlockManager.ThreadProjection]?
+    @State private var containerWidth: CGFloat = 0
+
+    private struct ContainerWidthKey: PreferenceKey {
+        static var defaultValue: CGFloat = 0
+        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+            value = max(value, nextValue())
+        }
+    }
 
     private struct ProjectionInputs: Equatable {
         let threads: [Tieba_ThreadInfo]
@@ -576,11 +738,15 @@ struct ThreadListView: View {
     }
 
     private var regularColumns: Int {
-        FeedGridMetrics.resolvedColumnCount(
+        let preferred = FeedGridMetrics.resolvedColumnCount(
             horizontalSizeClass: horizontalSizeClass,
             windowSize: windowSize,
             landscapeColumns: prefs.regularLandscapeColumns,
             portraitColumns: prefs.regularPortraitColumns)
+        let available = containerWidth > 0
+            ? containerWidth - 2 * FeedGridMetrics.horizontalMargin
+            : containerWidth
+        return FeedGridMetrics.fittedColumnCount(preferred: preferred, contentWidth: available)
     }
 
     var body: some View {
@@ -594,6 +760,14 @@ struct ThreadListView: View {
             } else {
                 compactRows
             }
+        }
+        .background {
+            GeometryReader { geometry in
+                Color.clear.preference(key: ContainerWidthKey.self, value: geometry.size.width)
+            }
+        }
+        .onPreferenceChange(ContainerWidthKey.self) { width in
+            if abs(containerWidth - width) > 1 { containerWidth = width }
         }
         .onChange(of: ProjectionInputs(threads: threads, blocks: blocker.blocks,
                                        blockVideo: prefs.blockVideo,
@@ -663,7 +837,8 @@ struct ThreadListView: View {
                  currentForumName: currentForumName,
                  dislikeReasons: dislikeProvider?(row.id) ?? [],
                  onDislike: onDislike != nil ? { onDislike?(row.thread) } : nil,
-                 presentation: presentation)
+                 presentation: presentation,
+                 displayTime: displayTime)
     }
 }
 

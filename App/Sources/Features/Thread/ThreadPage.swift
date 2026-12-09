@@ -12,6 +12,13 @@ private extension EnvironmentValues {
     }
 }
 
+private struct PbContentWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 enum ThreadFontScaleResolver {
     static func resolve(override: Double?, global: Double) -> Double {
         override ?? global
@@ -44,6 +51,7 @@ struct PbContentView: View {
     @Environment(\.openTiebaRoute) private var openRoute
     @Environment(\.threadFontScale) private var threadFontScale
     @State private var safariURL: URL?
+    @State private var contentWidth: CGFloat = 0
     let contents: [Tieba_PbContent]
     var fontSize: Font = .body
     /// 沉浸阅读：不渲染图片/视频段
@@ -158,9 +166,11 @@ struct PbContentView: View {
                                       photos: rendered.photos, compact: true, squareCrop: true)
                         }
                     }
-                    .containerRelativeFrame(.horizontal) { width, _ in
-                        ThreadImageLayout.compactGridWidth(containerWidth: width, columnCount: columnCount)
-                    }
+                    .frame(maxWidth: contentWidth > 0
+                           ? ThreadImageLayout.compactGridWidth(containerWidth: contentWidth,
+                                                                columnCount: columnCount)
+                           : nil,
+                           alignment: .leading)
                 case .link(let raw, let visibleText):
                     if let destination = ThreadLinkResolver.resolve(raw, visibleText: visibleText) {
                         Button { openLink(destination) } label: {
@@ -175,6 +185,14 @@ struct PbContentView: View {
                         .font(scaledFont).foregroundStyle(.secondary)
                 }
             }
+        }
+        .background {
+            GeometryReader { geometry in
+                Color.clear.preference(key: PbContentWidthKey.self, value: geometry.size.width)
+            }
+        }
+        .onPreferenceChange(PbContentWidthKey.self) { width in
+            if abs(contentWidth - width) > 0.5 { contentWidth = width }
         }
         .sheet(isPresented: Binding(get: { safariURL != nil }, set: { if !$0 { safariURL = nil } })) {
             if let safariURL { ExternalSafariSheet(url: safariURL).ignoresSafeArea() }
@@ -215,21 +233,23 @@ struct PbContentView: View {
     @ViewBuilder
     private func imageItem(url: URL?, aspect: CGFloat, ordinal: Int?, photos: [PicViewItem],
                            compact: Bool = false, squareCrop: Bool = false) -> some View {
-        let image = RemoteImage(url: url, contentMode: squareCrop ? .fill : .fit,
-                                allowsRetry: onImageTap == nil)
-            // Establish the source ratio before applying adaptive width constraints.
+        let image = Color.clear
             .aspectRatio(squareCrop ? 1 : aspect, contentMode: .fit)
+            .overlay {
+                RemoteImage(url: url, contentMode: squareCrop ? .fill : .fit,
+                            allowsRetry: onImageTap == nil)
+            }
         let img = Group {
             if compact && !squareCrop {
-                image.containerRelativeFrame(.horizontal) { width, _ in
-                    ThreadImageLayout.compactSingleWidth(containerWidth: width)
-                }
+                image.frame(maxWidth: contentWidth > 0
+                            ? ThreadImageLayout.compactSingleWidth(containerWidth: contentWidth)
+                            : nil,
+                            alignment: .leading)
             } else {
                 image.frame(maxWidth: .infinity)
             }
         }
-            .frame(maxHeight: squareCrop ? 150 : nil)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         if let onImageTap, let ordinal, url != nil {
             Button { onImageTap(photos, ordinal) } label: {
                 img.contentShape(Rectangle())
@@ -1136,7 +1156,6 @@ struct ThreadPage: View {
                     postAvatar(post)
                     VStack(alignment: .leading, spacing: 0) {
                         postAuthorRow(post, floor: floor)
-                            .frame(height: 36, alignment: .center)
                         postBody(post, floor: floor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 6)
@@ -1229,7 +1248,7 @@ struct ThreadPage: View {
                 (sub, blocker.visibility(for: sub, hideBlocked: prefs.hideBlockedContent))
             }.filter { $0.1 != .hidden }.prefix(3)
             if !subs.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(subs.enumerated()), id: \.offset) { _, entry in
                         let (sub, visibility) = entry
                         if visibility == .blocked {
@@ -1254,7 +1273,7 @@ struct ThreadPage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(12)
+                .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
             }
