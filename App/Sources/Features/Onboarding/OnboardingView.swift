@@ -274,25 +274,23 @@ struct OnboardingView: View {
                         .lineLimit(1)
                 }
             }
-            HStack(spacing: 8) {
-                if !prefs.showFeedForumNameHierarchy {
+            if prefs.showFeedForumNameHierarchy {
+                Text(item.time)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                HStack(spacing: 8) {
                     Circle()
                         .fill(accent)
                         .frame(width: 26, height: 26)
+                    (Text(item.author).fontWeight(.semibold)
+                        + Text(" · \(item.forum)").foregroundColor(.secondary))
+                        .font(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer()
+                    Text(item.time).font(.caption2).foregroundStyle(.secondary)
                 }
-                Group {
-                    if prefs.showFeedForumNameHierarchy {
-                        Text(item.author).fontWeight(.semibold)
-                    } else {
-                        Text(item.author).fontWeight(.semibold)
-                            + Text(" · \(item.forum)").foregroundColor(.secondary)
-                    }
-                }
-                .font(.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                Spacer()
-                Text(item.time).font(.caption2).foregroundStyle(.secondary)
             }
             Text(item.title)
                 .font(.system(size: 16 * CGFloat(prefs.fontScale), weight: .semibold))

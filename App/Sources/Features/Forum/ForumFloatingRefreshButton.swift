@@ -34,15 +34,14 @@ struct ForumFloatingRefreshButton: UIViewRepresentable {
         Coordinator(action: action)
     }
 
-    func makeUIView(context: Context) -> RefreshControlView {
-        let control = RefreshControlView()
+    func makeUIView(context: Context) -> GlassRefreshButton {
+        let control = GlassRefreshButton(type: .system)
         control.translatesAutoresizingMaskIntoConstraints = false
-        let button = control.button
-        button.addAction(UIAction { [weak coordinator = context.coordinator] _ in
+        control.addAction(UIAction { [weak coordinator = context.coordinator] _ in
             coordinator?.action()
         }, for: .touchUpInside)
-        button.accessibilityLabel = "刷新当前吧"
-        button.accessibilityIdentifier = "forum.floatingRefresh"
+        control.accessibilityLabel = "刷新当前吧"
+        control.accessibilityIdentifier = "forum.floatingRefresh"
         NSLayoutConstraint.activate([
             control.widthAnchor.constraint(equalToConstant: 52),
             control.heightAnchor.constraint(equalToConstant: 52)
@@ -51,16 +50,16 @@ struct ForumFloatingRefreshButton: UIViewRepresentable {
         return control
     }
 
-    func updateUIView(_ control: RefreshControlView, context: Context) {
+    func updateUIView(_ control: GlassRefreshButton, context: Context) {
         context.coordinator.action = action
         apply(isLoading: isLoading, to: control)
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: RefreshControlView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: GlassRefreshButton, context: Context) -> CGSize? {
         CGSize(width: 52, height: 52)
     }
 
-    private func apply(isLoading: Bool, to control: RefreshControlView) {
+    private func apply(isLoading: Bool, to control: GlassRefreshButton) {
         var configuration: UIButton.Configuration
         if #available(iOS 26, *) {
             configuration = .plain()
@@ -82,8 +81,8 @@ struct ForumFloatingRefreshButton: UIViewRepresentable {
         configuration.image = UIImage(systemName: "arrow.clockwise",
                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
         configuration.contentInsets = .zero
-        control.button.configuration = configuration
-        control.button.isEnabled = !isLoading
+        control.configuration = configuration
+        control.isEnabled = !isLoading
         control.layer.shadowColor = UIColor.black.cgColor
         control.layer.borderColor = UIColor.systemBlue.withAlphaComponent(0.24).cgColor
         if #available(iOS 26, *) {
@@ -106,35 +105,31 @@ struct ForumFloatingRefreshButton: UIViewRepresentable {
     }
 }
 
-final class RefreshControlView: UIView {
+final class GlassRefreshButton: UIButton {
     let effectView = UIVisualEffectView()
-    let button = UIButton(type: .system)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        effectView.translatesAutoresizingMaskIntoConstraints = false
-        effectView.isUserInteractionEnabled = false
-        effectView.clipsToBounds = true
-        effectView.layer.cornerRadius = 26
-        effectView.layer.cornerCurve = .continuous
-        addSubview(effectView)
-
-        button.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(button)
-        NSLayoutConstraint.activate([
-            effectView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            effectView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            effectView.topAnchor.constraint(equalTo: topAnchor),
-            effectView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            button.leadingAnchor.constraint(equalTo: leadingAnchor),
-            button.trailingAnchor.constraint(equalTo: trailingAnchor),
-            button.topAnchor.constraint(equalTo: topAnchor),
-            button.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
+        configureGlass()
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is unavailable")
+    }
+
+    private func configureGlass() {
+        effectView.translatesAutoresizingMaskIntoConstraints = false
+        effectView.isUserInteractionEnabled = false
+        effectView.clipsToBounds = true
+        effectView.layer.cornerRadius = 26
+        effectView.layer.cornerCurve = .continuous
+        insertSubview(effectView, at: 0)
+        NSLayoutConstraint.activate([
+            effectView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            effectView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            effectView.topAnchor.constraint(equalTo: topAnchor),
+            effectView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
     }
 }

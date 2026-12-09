@@ -306,18 +306,11 @@ struct FeedCard: View {
     }
 
     private var hierarchyAuthorLine: some View {
-        HStack(spacing: 6) {
-            threadAuthorLink
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: 180, alignment: .leading)
-            Text("·")
-                .foregroundStyle(.tertiary)
-            displayTimeText
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
+        displayTimeText
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var usesForumNameHierarchy: Bool {
