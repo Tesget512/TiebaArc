@@ -194,7 +194,7 @@ struct OnboardingView: View {
                     .font(.body.weight(.medium))
                     .padding(.vertical, 10)
                     .accessibilityIdentifier("onboarding.feedForumNameHierarchy")
-                Text("开启后首页帖子会把吧名突出显示在作者上方。")
+                Text("开启后首页帖子会以吧名和吧信息作为主视觉，不显示作者与时间。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

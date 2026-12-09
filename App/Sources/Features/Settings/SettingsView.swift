@@ -114,7 +114,7 @@ struct SettingsView: View {
                     SettingsLabel("吧名层级显示",
                                   systemImage: "text.append",
                                   tint: .blue,
-                                  subtitle: "首页帖子卡片将吧名突出显示在作者上方")
+                                  subtitle: "以吧名和吧信息作为主视觉，不显示作者与时间")
                 }
                 .accessibilityIdentifier("settings.feedForumNameHierarchy")
                 Picker(selection: $prefs.imageLoadMode) {

@@ -12,16 +12,27 @@ private extension EnvironmentValues {
     }
 }
 
-private struct PbContentWidthKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
 enum ThreadFontScaleResolver {
     static func resolve(override: Double?, global: Double) -> Double {
         override ?? global
+    }
+}
+
+private struct CompactImageRowLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let subview = subviews.first else { return .zero }
+        let available = proposal.width.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? 320
+        let width = ThreadImageLayout.compactSingleWidth(containerWidth: available)
+        let child = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: available, height: child.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
+                       subviews: Subviews, cache: inout ()) {
+        guard let subview = subviews.first else { return }
+        let width = ThreadImageLayout.compactSingleWidth(containerWidth: bounds.width)
+        subview.place(at: bounds.origin, anchor: .topLeading,
+                      proposal: ProposedViewSize(width: width, height: nil))
     }
 }
 
@@ -51,7 +62,6 @@ struct PbContentView: View {
     @Environment(\.openTiebaRoute) private var openRoute
     @Environment(\.threadFontScale) private var threadFontScale
     @State private var safariURL: URL?
-    @State private var contentWidth: CGFloat = 0
     let contents: [Tieba_PbContent]
     var fontSize: Font = .body
     /// 沉浸阅读：不渲染图片/视频段
@@ -166,10 +176,8 @@ struct PbContentView: View {
                                       photos: rendered.photos, compact: true, squareCrop: true)
                         }
                     }
-                    .frame(maxWidth: contentWidth > 0
-                           ? ThreadImageLayout.compactGridWidth(containerWidth: contentWidth,
-                                                                columnCount: columnCount)
-                           : nil,
+                    .frame(maxWidth: ThreadImageLayout.compactGridWidth(
+                               containerWidth: 462, columnCount: columnCount),
                            alignment: .leading)
                 case .link(let raw, let visibleText):
                     if let destination = ThreadLinkResolver.resolve(raw, visibleText: visibleText) {
@@ -185,14 +193,6 @@ struct PbContentView: View {
                         .font(scaledFont).foregroundStyle(.secondary)
                 }
             }
-        }
-        .background {
-            GeometryReader { geometry in
-                Color.clear.preference(key: PbContentWidthKey.self, value: geometry.size.width)
-            }
-        }
-        .onPreferenceChange(PbContentWidthKey.self) { width in
-            if abs(contentWidth - width) > 0.5 { contentWidth = width }
         }
         .sheet(isPresented: Binding(get: { safariURL != nil }, set: { if !$0 { safariURL = nil } })) {
             if let safariURL { ExternalSafariSheet(url: safariURL).ignoresSafeArea() }
@@ -241,10 +241,9 @@ struct PbContentView: View {
             }
         let img = Group {
             if compact && !squareCrop {
-                image.frame(maxWidth: contentWidth > 0
-                            ? ThreadImageLayout.compactSingleWidth(containerWidth: contentWidth)
-                            : nil,
-                            alignment: .leading)
+                CompactImageRowLayout {
+                    image
+                }
             } else {
                 image.frame(maxWidth: .infinity)
             }
