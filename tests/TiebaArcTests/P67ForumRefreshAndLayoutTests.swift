@@ -117,19 +117,6 @@ final class P67ForumRefreshAndLayoutTests: XCTestCase {
             isVisible: false, previousOffset: 80, offset: 0))
     }
 
-    func testForumPullRefreshTriggersOnceAtShortOverscrollAndResetsAtTop() {
-        XCTAssertFalse(ForumPullRefreshPolicy.shouldTrigger(
-            offset: -40, isRefreshing: false, hasTriggered: false))
-        XCTAssertTrue(ForumPullRefreshPolicy.shouldTrigger(
-            offset: -52, isRefreshing: false, hasTriggered: false))
-        XCTAssertFalse(ForumPullRefreshPolicy.shouldTrigger(
-            offset: -80, isRefreshing: true, hasTriggered: false))
-        XCTAssertFalse(ForumPullRefreshPolicy.shouldTrigger(
-            offset: -80, isRefreshing: false, hasTriggered: true))
-        XCTAssertTrue(ForumPullRefreshPolicy.shouldReset(offset: 0))
-        XCTAssertFalse(ForumPullRefreshPolicy.shouldReset(offset: -20))
-    }
-
     func testColumnPreferenceIsCappedByActualContainerWidth() {
         XCTAssertEqual(FeedGridMetrics.fittedColumnCount(preferred: 3, contentWidth: 760), 2)
         XCTAssertEqual(FeedGridMetrics.fittedColumnCount(preferred: 3, contentWidth: 340), 1)

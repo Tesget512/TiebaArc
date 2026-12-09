@@ -580,7 +580,6 @@ private struct ForumThreadFeed<Header: View, Filters: View>: View {
     @Environment(AppState.self) private var appState
     @State private var scrollDistance: CGFloat = 0
     @State private var headerHeight: CGFloat = 0
-    @State private var pullRefreshTriggered = false
 
     private var identity: ForumFeedIdentity {
         ForumFeedIdentity(accountUID: appState.account?.uid ?? "", isGood: isGood, sort: sort)
@@ -616,22 +615,13 @@ private struct ForumThreadFeed<Header: View, Filters: View>: View {
             .coordinateSpace(name: "forum-scroll")
             .scrollBounceBehavior(.always, axes: .vertical)
             .floatingScrollEdge(.vertical)
+            .refreshable { await load(refresh: true) }
             .onPreferenceChange(ForumHeaderHeightKey.self) { headerHeight = $0 }
             .modifier(ForumScrollObserver(
                 onOffset: onHeaderOffset,
                 onDistance: {
                     scrollDistance = $0
                     onScrollOffset($0)
-                    if ForumPullRefreshPolicy.shouldReset(offset: $0) {
-                        pullRefreshTriggered = false
-                    }
-                    if ForumPullRefreshPolicy.shouldTrigger(
-                        offset: $0, isRefreshing: state.isLoading,
-                        hasTriggered: pullRefreshTriggered
-                    ) {
-                        pullRefreshTriggered = true
-                        Task { await load(refresh: true) }
-                    }
                 }))
             .onChange(of: refreshRequest) { _, _ in
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.28)) {
@@ -643,17 +633,6 @@ private struct ForumThreadFeed<Header: View, Filters: View>: View {
                     }
                     guard !Task.isCancelled else { return }
                     await load(refresh: true)
-                }
-            }
-            .overlay(alignment: .top) {
-                if state.isLoading, !state.snapshot.isEmpty {
-                    ProgressView()
-                        .controlSize(.small)
-                        .padding(9)
-                        .glassSurface(in: Circle())
-                        .padding(.top, 5)
-                        .allowsHitTesting(false)
-                        .accessibilityLabel("正在刷新")
                 }
             }
             .task(id: identity) {

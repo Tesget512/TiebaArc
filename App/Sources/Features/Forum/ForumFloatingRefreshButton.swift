@@ -11,19 +11,6 @@ enum ForumFloatingRefreshVisibility {
     }
 }
 
-enum ForumPullRefreshPolicy {
-    static let triggerDistance: CGFloat = 52
-    static let resetDistance: CGFloat = 6
-
-    static func shouldTrigger(offset: CGFloat, isRefreshing: Bool, hasTriggered: Bool) -> Bool {
-        !isRefreshing && !hasTriggered && offset <= -triggerDistance
-    }
-
-    static func shouldReset(offset: CGFloat) -> Bool {
-        offset >= -resetDistance
-    }
-}
-
 /// Native SwiftUI button using the project's Liquid Glass surface without color tint.
 struct ForumFloatingRefreshButton: View {
     let isLoading: Bool
