@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 enum ForumFloatingRefreshVisibility {
     static func next(isVisible: Bool, previousOffset: CGFloat?, offset: CGFloat) -> Bool {
@@ -25,111 +24,31 @@ enum ForumPullRefreshPolicy {
     }
 }
 
-/// Native UIKit refresh control used by the forum feed.
-struct ForumFloatingRefreshButton: UIViewRepresentable {
-    var isLoading: Bool
-    var action: () -> Void
+/// Native SwiftUI button using the project's Liquid Glass surface without color tint.
+struct ForumFloatingRefreshButton: View {
+    let isLoading: Bool
+    let action: () -> Void
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(action: action)
-    }
-
-    func makeUIView(context: Context) -> GlassRefreshButton {
-        let control = GlassRefreshButton(type: .system)
-        control.translatesAutoresizingMaskIntoConstraints = false
-        control.addAction(UIAction { [weak coordinator = context.coordinator] _ in
-            coordinator?.action()
-        }, for: .touchUpInside)
-        control.accessibilityLabel = "刷新当前吧"
-        control.accessibilityIdentifier = "forum.floatingRefresh"
-        NSLayoutConstraint.activate([
-            control.widthAnchor.constraint(equalToConstant: 52),
-            control.heightAnchor.constraint(equalToConstant: 52)
-        ])
-        apply(isLoading: isLoading, to: control)
-        return control
-    }
-
-    func updateUIView(_ control: GlassRefreshButton, context: Context) {
-        context.coordinator.action = action
-        apply(isLoading: isLoading, to: control)
-    }
-
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: GlassRefreshButton, context: Context) -> CGSize? {
-        CGSize(width: 52, height: 52)
-    }
-
-    private func apply(isLoading: Bool, to control: GlassRefreshButton) {
-        var configuration: UIButton.Configuration
-        if #available(iOS 26, *) {
-            configuration = .plain()
-            configuration.baseBackgroundColor = .clear
-            configuration.background.backgroundColor = .clear
-            control.effectView.effect = nil
-            let effect = UIGlassEffect(style: .clear)
-            effect.tintColor = UIColor.systemBlue.withAlphaComponent(0.30)
-            effect.isInteractive = true
-            control.effectView.effect = effect
-        } else {
-            configuration = .filled()
-            configuration.baseBackgroundColor = .systemBlue
-            control.effectView.effect = nil
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(.primary)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.primary)
+                }
+            }
+            .frame(width: 50, height: 50)
+            .contentShape(Circle())
+            .glassSurface(in: Circle(), interactive: !isLoading)
         }
-        configuration.baseForegroundColor = .white
-        configuration.cornerStyle = .capsule
-        configuration.showsActivityIndicator = isLoading
-        configuration.image = UIImage(systemName: "arrow.clockwise",
-                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
-        configuration.contentInsets = .zero
-        control.configuration = configuration
-        control.isEnabled = !isLoading
-        control.layer.shadowColor = UIColor.black.cgColor
-        control.layer.borderColor = UIColor.systemBlue.withAlphaComponent(0.24).cgColor
-        if #available(iOS 26, *) {
-            control.layer.borderWidth = 0.5
-        } else {
-            control.layer.borderWidth = 0
-        }
-        control.layer.cornerRadius = 26
-        control.layer.shadowOpacity = 0.10
-        control.layer.shadowRadius = 5
-        control.layer.shadowOffset = CGSize(width: 0, height: 2)
-    }
-
-    final class Coordinator {
-        var action: () -> Void
-
-        init(action: @escaping () -> Void) {
-            self.action = action
-        }
-    }
-}
-
-final class GlassRefreshButton: UIButton {
-    let effectView = UIVisualEffectView()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        configureGlass()
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is unavailable")
-    }
-
-    private func configureGlass() {
-        effectView.translatesAutoresizingMaskIntoConstraints = false
-        effectView.isUserInteractionEnabled = false
-        effectView.clipsToBounds = true
-        effectView.layer.cornerRadius = 26
-        effectView.layer.cornerCurve = .continuous
-        insertSubview(effectView, at: 0)
-        NSLayoutConstraint.activate([
-            effectView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            effectView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            effectView.topAnchor.constraint(equalTo: topAnchor),
-            effectView.bottomAnchor.constraint(equalTo: bottomAnchor)
-        ])
+        .buttonStyle(.plain)
+        .disabled(isLoading)
+        .accessibilityLabel("刷新当前吧")
+        .accessibilityIdentifier("forum.floatingRefresh")
     }
 }

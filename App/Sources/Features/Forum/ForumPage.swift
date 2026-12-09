@@ -586,13 +586,17 @@ private struct ForumThreadFeed<Header: View, Filters: View>: View {
         ForumFeedIdentity(accountUID: appState.account?.uid ?? "", isGood: isGood, sort: sort)
     }
 
-    private enum ScrollAnchor { static var filters: String { "forum-feed-filters" } }
+    private enum ScrollAnchor {
+        static var top: String { "forum-feed-top" }
+        static var filters: String { "forum-feed-filters" }
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
                     header()
+                        .id(ScrollAnchor.top)
                         .background {
                             GeometryReader { geometry in
                                 Color.clear.preference(key: ForumHeaderHeightKey.self, value: geometry.size.height)
@@ -630,7 +634,16 @@ private struct ForumThreadFeed<Header: View, Filters: View>: View {
                     }
                 }))
             .onChange(of: refreshRequest) { _, _ in
-                Task { await load(refresh: true) }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.28)) {
+                    proxy.scrollTo(ScrollAnchor.top, anchor: .top)
+                }
+                Task { @MainActor in
+                    if !reduceMotion {
+                        try? await Task.sleep(for: .milliseconds(300))
+                    }
+                    guard !Task.isCancelled else { return }
+                    await load(refresh: true)
+                }
             }
             .overlay(alignment: .top) {
                 if state.isLoading, !state.snapshot.isEmpty {

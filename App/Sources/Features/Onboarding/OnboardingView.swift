@@ -274,11 +274,7 @@ struct OnboardingView: View {
                         .lineLimit(1)
                 }
             }
-            if prefs.showFeedForumNameHierarchy {
-                Text(item.time)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
+            if !prefs.showFeedForumNameHierarchy {
                 HStack(spacing: 8) {
                     Circle()
                         .fill(accent)

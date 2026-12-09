@@ -246,7 +246,6 @@ struct FeedCard: View {
                         Spacer(minLength: 0)
                         actionMenu
                     }
-                    authorAndTimeRow
                 }
             } else {
                 HStack(spacing: 8) {
@@ -281,7 +280,6 @@ struct FeedCard: View {
                     }
                     Spacer(minLength: 0)
                 }
-                hierarchyAuthorLine
             } else {
                 HStack(spacing: 8) {
                     AvatarView(url: thread.authorAvatarURL, size: 30, allowsRetry: false)
@@ -305,14 +303,6 @@ struct FeedCard: View {
         }
     }
 
-    private var hierarchyAuthorLine: some View {
-        displayTimeText
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private var usesForumNameHierarchy: Bool {
         prefs.showFeedForumNameHierarchy && currentForumName == nil
             && !thread.forumName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -327,10 +317,6 @@ struct FeedCard: View {
             AvatarView(url: thread.authorAvatarURL, size: 36, allowsRetry: false)
         }
         .buttonStyle(.plain)
-    }
-
-    private var authorAndTimeRow: some View {
-        hierarchyAuthorLine
     }
 
     private var threadAuthorLink: some View {
