@@ -638,9 +638,10 @@
 		TB00000000000014EB /* P65UpdateConcurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014EA /* P65UpdateConcurrencyTests.swift */; };
 		TB00000000000014ED /* P67ForumRefreshAndLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014EC /* P67ForumRefreshAndLayoutTests.swift */; };
 		TB00000000000014EF /* P68ReleaseNotesAndAlignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014EE /* P68ReleaseNotesAndAlignTests.swift */; };
-		TB00000000000014F1 /* ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F0 /* ProtocolTests.swift */; };
-		TB00000000000014F3 /* ThreadLevelBadgeStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F2 /* ThreadLevelBadgeStyleTests.swift */; };
-		TB00000000000014F5 /* P38Video.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F4 /* P38Video.mp4 */; };
+		TB00000000000014F1 /* P70EmojiAlignmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F0 /* P70EmojiAlignmentTests.swift */; };
+		TB00000000000014F3 /* ProtocolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F2 /* ProtocolTests.swift */; };
+		TB00000000000014F5 /* ThreadLevelBadgeStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F4 /* ThreadLevelBadgeStyleTests.swift */; };
+		TB00000000000014F7 /* P38Video.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = TB00000000000014F6 /* P38Video.mp4 */; };
 		TB0000000000001001 /* libSwiftProtobufCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000027 /* libSwiftProtobufCore.a */; };
 /* End PBXBuildFile section */
 
@@ -1276,9 +1277,10 @@
 		TB00000000000014EA /* P65UpdateConcurrencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "P65UpdateConcurrencyTests.swift"; path = "tests/TiebaArcTests/P65UpdateConcurrencyTests.swift"; sourceTree = "<group>"; };
 		TB00000000000014EC /* P67ForumRefreshAndLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "P67ForumRefreshAndLayoutTests.swift"; path = "tests/TiebaArcTests/P67ForumRefreshAndLayoutTests.swift"; sourceTree = "<group>"; };
 		TB00000000000014EE /* P68ReleaseNotesAndAlignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "P68ReleaseNotesAndAlignTests.swift"; path = "tests/TiebaArcTests/P68ReleaseNotesAndAlignTests.swift"; sourceTree = "<group>"; };
-		TB00000000000014F0 /* ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProtocolTests.swift"; path = "tests/TiebaArcTests/ProtocolTests.swift"; sourceTree = "<group>"; };
-		TB00000000000014F2 /* ThreadLevelBadgeStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ThreadLevelBadgeStyleTests.swift"; path = "tests/TiebaArcTests/ThreadLevelBadgeStyleTests.swift"; sourceTree = "<group>"; };
-		TB00000000000014F4 /* P38Video.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mpeg4; name = "P38Video.mp4"; path = "tests/Resources/P38Video.mp4"; sourceTree = "<group>"; };
+		TB00000000000014F0 /* P70EmojiAlignmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "P70EmojiAlignmentTests.swift"; path = "tests/TiebaArcTests/P70EmojiAlignmentTests.swift"; sourceTree = "<group>"; };
+		TB00000000000014F2 /* ProtocolTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ProtocolTests.swift"; path = "tests/TiebaArcTests/ProtocolTests.swift"; sourceTree = "<group>"; };
+		TB00000000000014F4 /* ThreadLevelBadgeStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ThreadLevelBadgeStyleTests.swift"; path = "tests/TiebaArcTests/ThreadLevelBadgeStyleTests.swift"; sourceTree = "<group>"; };
+		TB00000000000014F6 /* P38Video.mp4 */ = {isa = PBXFileReference; lastKnownFileType = video.mpeg4; name = "P38Video.mp4"; path = "tests/Resources/P38Video.mp4"; sourceTree = "<group>"; };
 		AA1000000000000000000009 /* TiebaArc.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TiebaArc.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA1000000000000000000019 /* TiebaArcTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TiebaArcTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA1000000000000000000027 /* libSwiftProtobufCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libSwiftProtobufCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1964,9 +1966,10 @@
 				TB00000000000014EA /* P65UpdateConcurrencyTests.swift */,
 				TB00000000000014EC /* P67ForumRefreshAndLayoutTests.swift */,
 				TB00000000000014EE /* P68ReleaseNotesAndAlignTests.swift */,
-				TB00000000000014F0 /* ProtocolTests.swift */,
-				TB00000000000014F2 /* ThreadLevelBadgeStyleTests.swift */,
-				TB00000000000014F4 /* P38Video.mp4 */,
+				TB00000000000014F0 /* P70EmojiAlignmentTests.swift */,
+				TB00000000000014F2 /* ProtocolTests.swift */,
+				TB00000000000014F4 /* ThreadLevelBadgeStyleTests.swift */,
+				TB00000000000014F6 /* P38Video.mp4 */,
 			);
 			sourceTree = "<group>";
 		};
@@ -2682,6 +2685,7 @@
 				TB00000000000014EF,
 				TB00000000000014F1,
 				TB00000000000014F3,
+				TB00000000000014F5,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2795,7 +2799,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				TB00000000000014F5,
+				TB00000000000014F7,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2812,7 +2816,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = "";
 				DEVELOPMENT_LANGUAGE = zh_CN;
 				ENABLE_APP_INTENTS_METADATA_GENERATION = NO;
@@ -2826,7 +2830,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1.8;
+				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tieba.arc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -2845,7 +2849,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = "";
 				DEVELOPMENT_LANGUAGE = zh_CN;
 				ENABLE_APP_INTENTS_METADATA_GENERATION = NO;
@@ -2859,7 +2863,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1.8;
+				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tieba.arc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -2881,7 +2885,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = "";
 				DEVELOPMENT_LANGUAGE = zh_CN;
 				ENABLE_APP_INTENTS_METADATA_GENERATION = NO;
@@ -2895,7 +2899,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1.8;
+				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tieba.arc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -2917,7 +2921,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = "";
 				DEVELOPMENT_LANGUAGE = zh_CN;
 				ENABLE_APP_INTENTS_METADATA_GENERATION = NO;
@@ -2931,7 +2935,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
-				MARKETING_VERSION = 1.1.8;
+				MARKETING_VERSION = 1.1.9;
 				PRODUCT_BUNDLE_IDENTIFIER = com.tieba.arc;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;

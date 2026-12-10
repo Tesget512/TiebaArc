@@ -1237,3 +1237,13 @@
 - 本机离线 XCTest **385/385** 通过、0 失败、0 跳过，工程生成与 CI 工作流测试通过。
 - 新流程实测：推送 `main` 后 `TiebaArc Build` `48453941575` 直接成功，Artifact 为 `TiebaArc-1.1.8-adhoc`；下载核验为 `1.1.8 (18)`、9,620,643 bytes，SHA-256 `f3008384f2a94319f7b73cf3f8455ae7fb95237e38fb5f80b11cfba707c1f26d`。
 - 构建成功后创建并推送 `1.1.8` Tag，使用 `gh release create` 发布标题为纯版本号的 GitHub Release，仅上传正式 IPA，并回填 `latest-release.json` 实际附件大小。
+
+## P70 — 表情基线修正并准备 1.1.9（2026-12-10）
+- 根因确认：`Text(Image)` 默认把贴吧图片表情底边放在文字基线上，图片相对同行汉字与系统 Emoji 上浮；原生 Emoji 本身不存在偏移。
+- 仅为图片表情附件应用随字号缩放的向下基线校正，普通文字与原生 Emoji 不应用任何人工偏移。
+- 像素回归测试使用真实 `EmoticonText`，覆盖 13/17/20/28pt 与 60×60、90×90 画布的 4 张贴吧表情，并验证原生 Emoji 与系统直接排版一致。
+- iPhone 17 Pro / iOS 26.5 使用 `-p41Scenario` 虚构帖子目视核验原生 Emoji 与贴吧图片表情；原始分辨率截图与局部放大图保存于 `build/P70QA/`。
+- 工程版本升级为 `1.1.9 (19)`；CHANGELOG、README 与 `latest-release.json` 已同步，正式 IPA 上传前附件大小保持 `null`。
+- 独立 `RELEASE_NOTE_1.1.9.md` 合并 1.1.6 至 1.1.9 的用户可见更新，仅本机保留并由 `.gitignore` 排除。
+- 清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.1.9-adhoc.ipa` 为 9,633,842 bytes，版本 `1.1.9 (19)`，adhoc/strict、无描述文件与 DEBUG 隔离校验通过。
+- 本机离线 XCTest **386/386** 通过、0 失败、0 跳过；本地产物 SHA-256 `0ee51b3d5e0104da6e4d379b50aaaccc3c47ef0ead661f332248911fb328e853`。
