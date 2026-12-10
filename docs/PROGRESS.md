@@ -1247,3 +1247,5 @@
 - 独立 `RELEASE_NOTE_1.1.9.md` 合并 1.1.6 至 1.1.9 的用户可见更新，仅本机保留并由 `.gitignore` 排除。
 - 清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.1.9-adhoc.ipa` 为 9,633,842 bytes，版本 `1.1.9 (19)`，adhoc/strict、无描述文件与 DEBUG 隔离校验通过。
 - 本机离线 XCTest **386/386** 通过、0 失败、0 跳过；本地产物 SHA-256 `0ee51b3d5e0104da6e4d379b50aaaccc3c47ef0ead661f332248911fb328e853`。
+- 推送 `main` 后 `TiebaArc Build` `48466917534` 成功，Artifact 为 `TiebaArc-1.1.9-adhoc`；独立校验为 `1.1.9 (19)`、9,621,903 bytes、adhoc/strict、ZIP 完整且无描述文件/测试媒体。
+- 构建成功后创建并推送 `1.1.9` Tag，使用 `gh release create` 创建标题为纯版本号的 GitHub Release，仅上传正式 IPA；线上附件 SHA-256 `93576675c737e35d9c833db146af57d558c527512bafadb58c6fa3473d9a16aa`，并已回填 `latest-release.json` 实际附件大小。
