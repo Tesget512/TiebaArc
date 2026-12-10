@@ -1222,4 +1222,5 @@
 - CHANGELOG 新增 `1.1.7`；独立 `RELEASE_NOTE_1.1.7.md` 仅本机保留并由 `.gitignore` 排除。
 - 清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.1.7-adhoc.ipa` 为 9,616,042 bytes，版本 `1.1.7 (17)`。
 - 本机离线 XCTest **382/382** 通过、0 失败、0 跳过；本地产物 SHA-256 `4d69ef2dcfa488646e9f7c90d1168ee1b8e4aec203e1972b9934058062fde326`。
-- 本轮仅创建本地提交，不推送 `main`、Tag 或 GitHub Release，等待维护者确认发布。
+- `1.1.7` Release Build `48449500288` 成功；CI 正式附件为 9,608,552 bytes，SHA-256 `11737a57501e90e865ed34e695b71e75022791690d01bfc7b72d66955a54b81e`，已独立校验 `1.1.7 (17)`、adhoc/strict、后台音频配置、ZIP 完整且无描述文件/测试媒体。
+- GitHub Release `1.1.7` 已创建，标题为纯版本号，仅上传正式 `TiebaArc-1.1.7-adhoc.ipa`；`latest-release.json` 已回填实际附件大小 9,608,552 bytes。
