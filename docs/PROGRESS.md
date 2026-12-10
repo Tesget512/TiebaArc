@@ -1224,3 +1224,14 @@
 - 本机离线 XCTest **382/382** 通过、0 失败、0 跳过；本地产物 SHA-256 `4d69ef2dcfa488646e9f7c90d1168ee1b8e4aec203e1972b9934058062fde326`。
 - `1.1.7` Release Build `48449500288` 成功；CI 正式附件为 9,608,552 bytes，SHA-256 `11737a57501e90e865ed34e695b71e75022791690d01bfc7b72d66955a54b81e`，已独立校验 `1.1.7 (17)`、adhoc/strict、后台音频配置、ZIP 完整且无描述文件/测试媒体。
 - GitHub Release `1.1.7` 已创建，标题为纯版本号，仅上传正式 `TiebaArc-1.1.7-adhoc.ipa`；`latest-release.json` 已回填实际附件大小 9,608,552 bytes。
+
+## P69 — 楼层中轴、Markdown 日志与 1.1.8（2026-12-10）
+- 回复楼层改为“头像与作者行水平居中 + 正文按 44pt 作者列缩进”的两段结构，用户信息、等级与点赞图标和 36pt 头像保持同一垂直中轴。
+- 新增轻量 Markdown 解析与渲染组件，完整更新日志支持 1–6 级标题、无序/有序列表、引用、分隔线、代码块与行内 Markdown，并保持文本可选择。
+- 新增 P68 解析器单测，覆盖标题、列表、引用、代码块、分隔线和普通段落；同时验证作者列缩进等于头像尺寸加间距。
+- GitHub Actions 合并为唯一 `TiebaArc Build`：`main`（忽略 README/docs/LICENSE）、PR、手动触发构建；Artifact 直接使用 `TiebaArc-<营销版本>-adhoc`，Tag 不再触发重复构建。
+- README、发布元数据指南与本机 `AGENTS.md` 已同步“先等 Build 成功，再推送 Tag、创建 GitHub Release”的流程；旧 Dev/Release 两套工作流已删除。
+- iPhone 17 Pro / iOS 26.5 使用 `-p41Scenario` 虚构帖子滚动核验楼层中轴与紧凑间距，截图保存于 `build/P69QA/thread-author-center-alignment.jpg`。
+- `latest-release.json` 切换到 `1.1.8 (18)`，摘要和 Release Note 合并 1.1.6、1.1.7、1.1.8 的用户可见更新；正式 IPA 未上传前附件大小保持 `null`。
+- 清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.1.8-adhoc.ipa` 为 9,634,167 bytes，版本 `1.1.8 (18)`；SHA-256 `24541d679004cb322c515cd50127ede380ae920bef7309cf71afaf4e9f780ea2`。
+- 本机离线 XCTest **385/385** 通过、0 失败、0 跳过，工程生成与 CI 工作流测试通过；本轮仅创建本地提交，不推送 `main`、Tag 或 GitHub Release。

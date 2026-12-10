@@ -31,4 +31,9 @@ final class P55ReplyAlignmentTests: XCTestCase {
         XCTAssertLessThanOrEqual(ThreadReplyBodyLayout.cardVerticalPadding, 10)
         XCTAssertLessThanOrEqual(ThreadReplyBodyLayout.subReplyPadding, 8)
     }
+
+    func testReplyAuthorRowSharesAvatarVerticalCenterLine() {
+        XCTAssertEqual(ThreadReplyBodyLayout.authorColumnInset,
+                       ThreadReplyBodyLayout.avatarSize + ThreadReplyBodyLayout.avatarSpacing)
+    }
 }

@@ -49,11 +49,14 @@ enum ThreadImageLayout {
 }
 
 enum ThreadReplyBodyLayout {
+    static let avatarSize: CGFloat = 36
+    static let avatarSpacing: CGFloat = 8
     static let authorToBodySpacing: CGFloat = 4
     static let sectionSpacing: CGFloat = 8
     static let cardVerticalPadding: CGFloat = 10
     static let subReplySpacing: CGFloat = 6
     static let subReplyPadding: CGFloat = 8
+    static var authorColumnInset: CGFloat { avatarSize + avatarSpacing }
 
     static func usesUsernameColumn(floor: Int, alignWithUsername: Bool) -> Bool {
         floor > 1 && alignWithUsername
@@ -1157,10 +1160,12 @@ struct ThreadPage: View {
             floor: floor, alignWithUsername: prefs.alignReplyBodyWithUsername)
         Group {
             if aligned {
-                HStack(alignment: .top, spacing: 8) {
-                    postAvatar(post)
-                    VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .center, spacing: ThreadReplyBodyLayout.avatarSpacing) {
+                        postAvatar(post)
                         postAuthorRow(post, floor: floor)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
                         postBody(post, floor: floor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, ThreadReplyBodyLayout.authorToBodySpacing)
@@ -1169,6 +1174,7 @@ struct ThreadPage: View {
                         postMetadata(post, floor: floor)
                             .padding(.top, ThreadReplyBodyLayout.sectionSpacing)
                     }
+                    .padding(.leading, ThreadReplyBodyLayout.authorColumnInset)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {

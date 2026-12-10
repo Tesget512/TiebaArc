@@ -49,7 +49,7 @@
 
 | 平台 | 最低版本 | 分发 |
 | --- | --- | --- |
-| iOS / iPadOS | iOS / iPadOS 17 及以上 | GitHub Releases 提供 adhoc IPA（Actions 同步提供 Dev Build 产物） |
+| iOS / iPadOS | iOS / iPadOS 17 及以上 | GitHub Releases 提供 adhoc IPA（Actions 同步提供 TiebaArc Build 产物） |
 
 IPA 使用 ad-hoc 签名，不包含开发者描述文件，不能直接安装在普通设备上。使用者需通过自己的开发者签名或侧载工具重新签名。
 
@@ -64,12 +64,13 @@ python3 scripts/gen_project.py
 
 构建会依据 App 版本输出 `build/TiebaArc-<版本号>-adhoc.ipa` 及对应的 `.sha256` 文件。本地构建和 CI 使用 `.sha256` 做完整性校验；GitHub Release 只上传 `.ipa`。
 
-GitHub Actions 在 `xcode-27` 环境自动扫描并选用最新的非预览版 Xcode 27+：
+GitHub Actions 在 `xcode-27` 环境自动扫描并选用最新的非预览版 Xcode 27+，统一使用名为 `TiebaArc Build` 的工作流：
 
-- `dev-build.yml`（TiebaArc Dev Build）用于 `main` 推送、Pull Request 和手动验证。分支推送生成 `TiebaArc-dev-<版本>-<短 SHA>-adhoc` Artifact。
-- `release-build.yml`（TiebaArc Release Build）用于纯版本号 Tag（如 `1.1.7`，无 `v` 前缀）和手动触发的正式版预检。Tag 触发时要求 Tag 与 App 的 `CFBundleShortVersionString` 严格一致，Artifact 为干净的 `TiebaArc-<版本>-adhoc.ipa`。
+- `main` 推送（忽略 README、文档和许可证修改）、Pull Request 与手动触发均会构建。
+- Artifact 直接使用营销版本号命名，为 `TiebaArc-<版本>-adhoc`，包含 IPA 与 SHA-256 校验文件。
+- Tag 推送不再触发重复构建。构建成功后，由维护者下载并校验 Artifact，再推送纯版本号 Tag（如 `1.1.8`，无 `v` 前缀），通过 `gh` CLI 创建 GitHub Release 并只上传正式 `.ipa`。
 
-两套工作流只执行工程生成、IPA 构建与产物校验，不运行离线测试；均输出版本、Xcode、iOS SDK 与 SHA-256 摘要，并只申请只读仓库权限。正式版 Artifact 由维护者下载并校验后，只将 `.ipa` 手动上传至对应纯版本号 Tag 的 GitHub Release。
+工作流只执行工程生成、IPA 构建与产物校验，不运行离线测试；输出版本、Xcode、iOS SDK 与 SHA-256 摘要，并只申请只读仓库权限。
 
 离线测试仅在本机运行，会通过 `simctl` 从当前可用设备中动态选择 iPhone Simulator：
 
