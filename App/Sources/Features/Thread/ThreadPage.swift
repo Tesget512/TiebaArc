@@ -49,6 +49,12 @@ enum ThreadImageLayout {
 }
 
 enum ThreadReplyBodyLayout {
+    static let authorToBodySpacing: CGFloat = 4
+    static let sectionSpacing: CGFloat = 8
+    static let cardVerticalPadding: CGFloat = 10
+    static let subReplySpacing: CGFloat = 6
+    static let subReplyPadding: CGFloat = 8
+
     static func usesUsernameColumn(floor: Int, alignWithUsername: Bool) -> Bool {
         floor > 1 && alignWithUsername
     }
@@ -1157,14 +1163,16 @@ struct ThreadPage: View {
                         postAuthorRow(post, floor: floor)
                         postBody(post, floor: floor)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 6)
-                        postSubPostPreview(post, floor: floor).padding(.top, 10)
-                        postMetadata(post, floor: floor).padding(.top, 10)
+                            .padding(.top, ThreadReplyBodyLayout.authorToBodySpacing)
+                        postSubPostPreview(post, floor: floor)
+                            .padding(.top, ThreadReplyBodyLayout.sectionSpacing)
+                        postMetadata(post, floor: floor)
+                            .padding(.top, ThreadReplyBodyLayout.sectionSpacing)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         postAvatar(post)
                         postAuthorRow(post, floor: floor)
@@ -1179,7 +1187,8 @@ struct ThreadPage: View {
                 }
             }
         }
-        .padding(16)
+        .padding(.horizontal, 16)
+        .padding(.vertical, ThreadReplyBodyLayout.cardVerticalPadding)
         .contentShape(Rectangle())
         .onTapGesture {
             if floor > 1 { openRoute(floorRoute(post, floor: floor)) }
@@ -1247,7 +1256,8 @@ struct ThreadPage: View {
                 (sub, blocker.visibility(for: sub, hideBlocked: prefs.hideBlockedContent))
             }.filter { $0.1 != .hidden }.prefix(3)
             if !subs.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading,
+                       spacing: ThreadReplyBodyLayout.subReplySpacing) {
                     ForEach(Array(subs.enumerated()), id: \.offset) { _, entry in
                         let (sub, visibility) = entry
                         if visibility == .blocked {
@@ -1272,7 +1282,7 @@ struct ThreadPage: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(10)
+                .padding(ThreadReplyBodyLayout.subReplyPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12))
             }

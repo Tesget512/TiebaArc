@@ -1212,3 +1212,14 @@
 - 本机离线 XCTest **381/381** 通过、0 失败、0 跳过。iOS 17/18 运行时应存在兼容分支但本机仅安装 iOS 26.5 SDK runtime，相关旧系统视觉效果未实测。
 - `1.1.6` Release Build `48445376131` 成功；CI 正式附件为 9,606,894 bytes，SHA-256 `d1cdaa41f33a866b46169ed213276a89b4c9c45328c9b7769182c4bee1e4377a`，已独立校验 `1.1.6 (16)`、adhoc/strict、后台音频配置、ZIP 完整且无描述文件/测试媒体。
 - GitHub Release `1.1.6` 已创建，仅上传正式 `TiebaArc-1.1.6-adhoc.ipa`；`latest-release.json` 已回填实际附件大小 9,606,894 bytes。
+
+## P68 — 压缩楼中楼楼层间距并准备 1.1.7（2026-12-10）
+- 将楼层内部间距收口为命名常量：作者到正文 4pt、正文到楼中楼预览及楼层信息各 8pt，卡片上下内边距降为 10pt。
+- 楼中楼预览内部间距由 8pt 收紧至 6pt、内边距由 10pt 收紧至 8pt，避免与父级 spacing 叠加形成大块空白。
+- 保留主帖正文、回复正文、楼中楼预览、楼层时间和操作栏之间的清晰层级，不通过隐藏内容换取紧凑效果。
+- 使用 iPhone 17 Pro / iOS 26.5 的 `-p41Scenario` 虚构帖子场景滚动核对带两条楼中楼回复的第 3 楼，并检查普通楼层和后续楼层间距；截图保存于 `build/P68QA/thread-compact-floor-spacing.jpg`。
+- `latest-release.json` 的目标版本改为 `1.1.7 (17)`，摘要与正文合并 1.1.6、1.1.7 的用户可见更新；正式 IPA 未上传前附件大小保持 `null`。
+- CHANGELOG 新增 `1.1.7`；独立 `RELEASE_NOTE_1.1.7.md` 仅本机保留并由 `.gitignore` 排除。
+- 清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.1.7-adhoc.ipa` 为 9,616,042 bytes，版本 `1.1.7 (17)`。
+- 本机离线 XCTest **382/382** 通过、0 失败、0 跳过；本地产物 SHA-256 `4d69ef2dcfa488646e9f7c90d1168ee1b8e4aec203e1972b9934058062fde326`。
+- 本轮仅创建本地提交，不推送 `main`、Tag 或 GitHub Release，等待维护者确认发布。
