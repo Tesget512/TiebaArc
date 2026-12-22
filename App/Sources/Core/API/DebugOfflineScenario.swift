@@ -292,6 +292,8 @@ enum DebugOfflineScenario {
         value.levelID = levels[index]
         value.levelName = ["石火风烛", "初来乍到", "核心吧友", "功德圆满", "石火风烛", "崭露头角", "声名鹊起", "炉火纯青"][index]
         value.ipAddress = "河北"
+        // 虚构吧务：吧主 / 小吧主各一名，用于离线核验身份徽章
+        if id == 340035 { value.isBawu = 1; value.bawuType = "manager" }
         if id == 340036 { value.isBawu = 1; value.bawuType = "assist" }
         return value
     }

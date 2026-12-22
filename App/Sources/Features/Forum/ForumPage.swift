@@ -343,18 +343,16 @@ struct ForumPage: View {
 
     private var forumFilter: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            FloatingControlGroup(spacing: 8) {
-                HStack(spacing: 8) {
-                    forumTabButton("最新", selection: .latest)
-                    forumTabButton("精华", selection: .good)
-                    ForEach(displayedCategories) { category in
-                        forumTabButton(category.name, selection: .category(category.id))
-                    }
+            HStack(spacing: 6) {
+                forumTabButton("最新", selection: .latest)
+                forumTabButton("精华", selection: .good)
+                ForEach(displayedCategories) { category in
+                    forumTabButton(category.name, selection: .category(category.id))
                 }
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
         .adaptiveReadingWidth()
         .accessibilityIdentifier("forum.categoryTabs")
     }
@@ -367,12 +365,13 @@ struct ForumPage: View {
             }
         } label: {
             Text(title)
-                .font(.subheadline.weight(selected ? .semibold : .regular))
-                .padding(.horizontal, 14)
-                .frame(minHeight: 36)
+                .font(.footnote.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 30)
                 .contentShape(Capsule())
         }
-        .floatingButtonStyle(prominent: selected)
+        .compactTabButtonStyle(prominent: selected)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("forum.tab.\(target)")
     }

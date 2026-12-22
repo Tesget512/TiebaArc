@@ -1261,3 +1261,13 @@
 - 工程版本升级为 `1.2.0 (20)`；CHANGELOG、README、发布元数据指南、`latest-release.json` 与本机 `RELEASE_NOTE_1.2.0.md` 已同步，正式 IPA 尚未上传，发布元数据附件大小保持 `null`。
 - 全量本机离线 XCTest **404/404** 通过、0 失败、0 跳过；Python 软件源与工程生成测试 **9/9** 通过。清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，产物为 9,671,818 bytes，SHA-256 `51462db3551fe630bc94ea95f5c7b5a75c6077c2d8786f6c70f82d41221f3f5c`。
 - 模拟器验证的是 DEBUG 离线虚构数据与转场状态收口，不能证明真实设备上的随机卡死已完全消失；SideStore 一键添加未在已安装 SideStore 的设备上实测，正式 `1.2.0` 软件源条目需待 IPA 上传后生成。
+
+## P72 — 分类标签精简、iPad 侧栏移除与楼主吧务标识（2026-12-22）
+- 吧内“最新 / 精华 / 分类”改为无投影的扁平紧凑胶囊（`compactTabButtonStyle`），不再使用带投影的浮动 Liquid Glass 按钮样式与 `GlassEffectContainer`；悬浮控件仍沿用 `floatingButtonStyle` / `glassSurface`。
+- iPad 顶栏不再启用 `UITabBarController.Mode.tabSidebar`，侧栏展开按钮已移除，四个主页面始终通过顶部标签栏切换；紧凑宽度底栏显隐逻辑不变。
+- 新增 `ThreadAuthorBadge`：回复楼层、楼中楼预览与楼中楼详情页显示“楼主”，并按上游语义（`is_bawu == 1` 时 `bawu_type == "manager"` 为吧主，其余为小吧主）显示“吧主”“小吧主”；`is_manager` 只保留删帖权限用途，不参与身份展示。
+- 楼层作者行在空间不足时优先保留用户名，等级徽章可被截断；DEBUG 离线场景补一名虚构吧主与一名小吧主用于核验。
+- 新增 `P72AuthorBadgeTests` 7 项；全量本机离线 XCTest **411/411** 通过、0 失败、0 跳过。
+- iPhone 17 Pro / iOS 26.5 与 iPad Pro 13 使用 `-p41Scenario` 离线虚构数据核验分类标签、楼层徽章、楼中楼预览与楼中楼详情；截图位于 `build/P72QA/`。
+- 重新执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.2.0-adhoc.ipa` 为 9,693,234 bytes，SHA-256 `498708a8d0b8f23e03d4253f5e14818c4041be207c9a7c6156be4bb765ed7ae0`，adhoc/strict、无描述文件与 DEBUG 隔离校验通过。
+- 同步更新 CHANGELOG、`latest-release.json` 摘要与正文、本机 `RELEASE_NOTE_1.2.0.md`；正式 IPA 尚未上传，发布元数据附件大小保持 `null`，`docs/apps.json` 未加入 `1.2.0`。

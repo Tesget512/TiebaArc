@@ -179,9 +179,10 @@ final class TiebaTabController: UITabBarController, UITabBarControllerDelegate {
 
     private func updateTabBarMode() {
         if #available(iOS 18, *) {
-            let desired: UITabBarController.Mode = traitCollection.horizontalSizeClass == .regular
-                ? .tabSidebar : .tabBar
-            if mode != desired { mode = desired }
+            // The sidebar adds an expand/collapse control next to the tab group on
+            // iPadOS. Every tab is already reachable from the always-visible tab
+            // group, so the plain tab bar keeps the chrome identical on every width.
+            if mode != .tabBar { mode = .tabBar }
         }
     }
 

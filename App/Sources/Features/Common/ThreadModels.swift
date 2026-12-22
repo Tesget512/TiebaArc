@@ -167,6 +167,47 @@ extension Tieba_SubPostList {
     var authorAvatarURL: URL? { Tieba_ThreadInfo.portraitURL(author.portrait) }
 }
 
+/// 作者身份徽章（楼主 / 吧主 / 小吧主）。
+/// 判定规则对齐上游 `User.bawuType`：`is_bawu == 1` 时 `bawu_type == "manager"` 为吧主，
+/// 其余取值一律视为小吧主。`is_manager` 只参与删帖权限判断，不用于身份展示，避免误标。
+enum ThreadAuthorBadge: Equatable {
+    case threadAuthor
+    case forumManager
+    case forumAssistant
+
+    var title: String {
+        switch self {
+        case .threadAuthor: "楼主"
+        case .forumManager: "吧主"
+        case .forumAssistant: "小吧主"
+        }
+    }
+
+    static func resolve(author: Tieba_User, threadAuthorID: Int64, authorID: Int64 = 0) -> [ThreadAuthorBadge] {
+        var badges: [ThreadAuthorBadge] = []
+        let resolvedID = author.id != 0 ? author.id : authorID
+        if threadAuthorID != 0, resolvedID != 0, resolvedID == threadAuthorID {
+            badges.append(.threadAuthor)
+        }
+        if let role = forumRole(of: author) { badges.append(role) }
+        return badges
+    }
+
+    static func forumRole(of author: Tieba_User) -> ThreadAuthorBadge? {
+        let raw = author.bawuType.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard author.isBawu == 1 || !raw.isEmpty else { return nil }
+        switch raw.lowercased() {
+        case "manager": return .forumManager
+        case "assist", "assistant": return .forumAssistant
+        default:
+            // 上游把「非 manager 的任意取值」都当作小吧主；万一服务端直接下发中文称谓则原样尊重。
+            if raw.contains("小吧") { return .forumAssistant }
+            if raw.contains("吧主") { return .forumManager }
+            return .forumAssistant
+        }
+    }
+}
+
 /// user_list 作者映射（Android ThreadViewModel/FrsPageRepository 的 join 逻辑）：
 /// proto 响应里 post/threadInfo 只带 author_id，作者详情集中在 user_list，
 /// 客户端必须按 id 关联——否则楼层/列表作者名与头像为空。
