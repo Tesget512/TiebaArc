@@ -407,7 +407,8 @@ enum DebugOfflineScenario {
                 post.subPostList.subPostList = (0..<2).map { offset in
                     var sub = Tieba_SubPostList()
                     sub.id = post.id * 10 + UInt64(offset + 1)
-                    sub.author = user(id: 340035 + Int64(offset))
+                    // 第 3 楼第一条楼中楼由楼主本人回复，用于核验楼主标记
+                    sub.author = user(id: index == 2 && offset == 0 ? 340034 : 340035 + Int64(offset))
                     sub.authorID = sub.author.id
                     sub.time = fixedTime + UInt32(offset * 60)
                     sub.content = [text(offset == 0

@@ -104,6 +104,17 @@ class SoftwareSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "digest 不一致"):
             MODULE.build_source(metadata(digest="b" * 64), ipa_metadata())
 
+    def test_draft_and_prerelease_are_rejected(self):
+        draft = metadata()
+        draft["draft"] = True
+        with self.assertRaisesRegex(ValueError, "正式 Release"):
+            MODULE.build_source(draft, ipa_metadata())
+
+        prerelease = metadata()
+        prerelease["prerelease"] = True
+        with self.assertRaisesRegex(ValueError, "正式 Release"):
+            MODULE.build_source(prerelease, ipa_metadata())
+
     def test_inspect_ipa_reads_version_build_and_digest(self):
         with tempfile.TemporaryDirectory() as directory:
             path = write_ipa(directory, version="1.2.0", build="20", size=128)

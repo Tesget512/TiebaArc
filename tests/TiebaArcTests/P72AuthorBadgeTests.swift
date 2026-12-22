@@ -26,8 +26,10 @@ final class P72AuthorBadgeTests: XCTestCase {
                        .forumAssistant)
     }
 
-    func testBawuTypeWithoutFlagStillResolvesAndManagerFlagAloneDoesNot() {
-        XCTAssertEqual(ThreadAuthorBadge.forumRole(of: user(id: 1, bawuType: "manager")), .forumManager)
+    func testStaleBawuTypeWithoutFlagIsNotAModerator() {
+        // 与上游一致：is_bawu 为 0 时残留 bawu_type 也不标身份
+        XCTAssertNil(ThreadAuthorBadge.forumRole(of: user(id: 1, bawuType: "manager")))
+        XCTAssertNil(ThreadAuthorBadge.forumRole(of: user(id: 1, bawuType: "assist")))
         XCTAssertNil(ThreadAuthorBadge.forumRole(of: user(id: 1, isManager: 1)))
         XCTAssertNil(ThreadAuthorBadge.forumRole(of: user(id: 1)))
     }

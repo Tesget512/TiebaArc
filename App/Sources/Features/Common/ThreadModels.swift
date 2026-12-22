@@ -194,13 +194,14 @@ enum ThreadAuthorBadge: Equatable {
     }
 
     static func forumRole(of author: Tieba_User) -> ThreadAuthorBadge? {
+        // 与上游 `User.bawuType` 完全一致：只有 is_bawu == 1 才是吧务。
+        // is_bawu 为 0 时即使残留 bawu_type 也不标身份，避免把普通用户误标成吧务。
+        guard author.isBawu == 1 else { return nil }
         let raw = author.bawuType.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard author.isBawu == 1 || !raw.isEmpty else { return nil }
         switch raw.lowercased() {
         case "manager": return .forumManager
         case "assist", "assistant": return .forumAssistant
         default:
-            // 上游把「非 manager 的任意取值」都当作小吧主；万一服务端直接下发中文称谓则原样尊重。
             if raw.contains("小吧") { return .forumAssistant }
             if raw.contains("吧主") { return .forumManager }
             return .forumAssistant

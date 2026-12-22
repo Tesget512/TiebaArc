@@ -1271,3 +1271,12 @@
 - iPhone 17 Pro / iOS 26.5 与 iPad Pro 13 使用 `-p41Scenario` 离线虚构数据核验分类标签、楼层徽章、楼中楼预览与楼中楼详情；截图位于 `build/P72QA/`。
 - 重新执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，`TiebaArc-1.2.0-adhoc.ipa` 为 9,693,234 bytes，SHA-256 `498708a8d0b8f23e03d4253f5e14818c4041be207c9a7c6156be4bb765ed7ae0`，adhoc/strict、无描述文件与 DEBUG 隔离校验通过。
 - 同步更新 CHANGELOG、`latest-release.json` 摘要与正文、本机 `RELEASE_NOTE_1.2.0.md`；正式 IPA 尚未上传，发布元数据附件大小保持 `null`，`docs/apps.json` 未加入 `1.2.0`。
+
+## P73 — 1.2.0 发布前复核与更新检测修正（2026-12-22）
+- 同营销版本构建号冲突时，摘要、正文与附件只取较高构建号那一份，不再从低构建号回填；补 3 项回归测试（低构建元数据不串入、高构建缺字段可由同构建补齐、缺少构建号的一方仍可兜底）。
+- 吧务身份判定收紧为与上游一致：仅 `is_bawu == 1` 才显示“吧主 / 小吧主”，`is_bawu` 为 0 时残留的 `bawu_type` 不再误标。
+- 软件源生成脚本拒绝 `draft` / `prerelease` 的 Release，并补对应 Python 测试。
+- 真实线上复测：无启动参数打开真实帖，楼中楼里楼主本人的回复显示“楼主”徽章；模拟 `1.1.8 (18)` 真实请求线上 `1.1.9 (19)` 正常弹出更新弹窗。
+- README 补充 SideStore / AltStore Classic 安装指南，SideStore「+」位置按源码修正为左上角；`RELEASE_METADATA_GUIDE.md` 与新的构建号合并规则对齐。
+- `docs/latest-release.json` 暂回退为 1.1.9：先推送 `main` 等 CI 构建，再建 `1.2.0` Tag 与 Release、上传正式 IPA，最后回填 1.2.0 元数据与 `docs/apps.json`。
+- 全量离线 XCTest **414/414** 通过、0 失败、0 跳过；软件源 Python 测试 **8/8**、工程生成测试 **2/2**。`./scripts/build_ipa.sh` 退出码 0、0 告警，`TiebaArc-1.2.0-adhoc.ipa` 为 9,694,306 bytes，SHA-256 `641b30c45c820e40b815ca92efb2736bc42f6b1811d6f01e63fdc7f25a900dc6`。

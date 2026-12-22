@@ -74,6 +74,8 @@ def side_store_add_url(source_url=SOURCE_URL):
 
 def _version_entry(release, ipa):
     version = str(release.get("tag_name") or "").strip()
+    if release.get("draft") or release.get("prerelease"):
+        raise ValueError("软件源只收录正式 Release，不能使用草稿或预发布版本")
     assets = release.get("assets") or []
     expected_name = f"TiebaArc-{ipa['version']}-adhoc.ipa"
     asset = next(
