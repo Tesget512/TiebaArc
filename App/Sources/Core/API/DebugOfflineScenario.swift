@@ -606,6 +606,7 @@ final class DebugOfflineURLProtocol: URLProtocol, @unchecked Sendable {
             }
             return try proto(response)
         case "/c/f/frs/page": return try forumPage(payload)
+        case "/c/f/frs/generalTabList": return try generalTabList(payload)
         case "/c/f/pb/page": return try postPage(payload)
         case "/c/f/pb/floor":
             let input = try Tieba_PbFloor_PbFloorRequest(serializedBytes: payload)
@@ -755,6 +756,12 @@ final class DebugOfflineURLProtocol: URLProtocol, @unchecked Sendable {
         response.data.forum.levelName = "正式会员"
         response.data.forum.curScore = 640
         response.data.forum.levelupScore = 810
+        response.data.navTabInfo.tab = [
+            forumCategory(id: 15_001, name: "教程", isDefault: 1,
+                          sort: [("按发帖时间", 7), ("按回复时间", 8)]),
+            forumCategory(id: 15_002, name: "作品", sort: []),
+            forumCategory(id: 15_003, name: "非分类标签", type: 3, sort: [])
+        ]
         response.data.forum.goodClassify = ["全部", "攻略", "讨论"].enumerated().map { index, name in
             var category = Tieba_FrsPage_Classify()
             category.classID = Int32(index)
@@ -773,6 +780,45 @@ final class DebugOfflineURLProtocol: URLProtocol, @unchecked Sendable {
             thread.isTop = !good && index == 0 ? 1 : 0
             return thread
         }
+        return try proto(response)
+    }
+
+    private static func forumCategory(id: Int32, name: String, isDefault: Int32 = 0,
+                                      type: Int32 = 15,
+                                      sort: [(String, Int32)]) -> Tieba_FrsTabInfo {
+        var tab = Tieba_FrsTabInfo()
+        tab.tabID = id
+        tab.tabType = type
+        tab.tabName = name
+        tab.isGeneralTab = 1
+        tab.isDefault = isDefault
+        tab.sortMenu = sort.map { text, sourceID in
+            var option = Tieba_SortButton()
+            option.text = text
+            option.sourceID = sourceID
+            return option
+        }
+        return tab
+    }
+
+    private static func generalTabList(_ payload: Data) throws -> Response {
+        let input = try? Tieba_GeneralTabList_GeneralTabListRequest(serializedBytes: payload)
+        let tabID = input?.data.tabID ?? 0
+        let page = max(1, Int(input?.data.pn ?? 1))
+        var response = Tieba_GeneralTabList_GeneralTabListResponse()
+        response.data.userList = (340034...340041).map { DebugOfflineScenario.user(id: $0) }
+        response.data.generalList = (0..<6).map { offset in
+            let index = ((page - 1) * 6 + offset) % DebugOfflineScenario.threadTitles.count
+            let thread = DebugOfflineScenario.thread(
+                id: 3_401_000_000 + Int64(tabID) * 10_000 + Int64(page * 100 + offset),
+                forumID: DebugOfflineScenario.primaryForumID,
+                title: DebugOfflineScenario.threadTitles[index],
+                pictures: true,
+                previewImageCount: offset % 3 + 1
+            )
+            return thread
+        }
+        response.data.hasMore_p = page == 1 ? 1 : 0
         return try proto(response)
     }
 

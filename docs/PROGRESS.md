@@ -1249,3 +1249,15 @@
 - 本机离线 XCTest **386/386** 通过、0 失败、0 跳过；本地产物 SHA-256 `0ee51b3d5e0104da6e4d379b50aaaccc3c47ef0ead661f332248911fb328e853`。
 - 推送 `main` 后 `TiebaArc Build` `48466917534` 成功，Artifact 为 `TiebaArc-1.1.9-adhoc`；独立校验为 `1.1.9 (19)`、9,621,903 bytes、adhoc/strict、ZIP 完整且无描述文件/测试媒体。
 - 构建成功后创建并推送 `1.1.9` Tag，使用 `gh release create` 创建标题为纯版本号的 GitHub Release，仅上传正式 IPA；线上附件 SHA-256 `93576675c737e35d9c833db146af57d558c527512bafadb58c6fa3473d9a16aa`，并已回填 `latest-release.json` 实际附件大小。
+
+## P71 — 吧内分类、通知页隐藏、软件源与看图器稳定性并准备 1.2.0（2026-12-22）
+- 吧页将“最新 / 精华 / 分类”统一为现有 `FloatingControlGroup` 与 `floatingButtonStyle` 的 Liquid Glass 标签栏；仅展示服务端 `isGeneralTab=1`、`tabType=15` 的分类，并在原滚动容器内加载分类帖子。
+- 分类请求完整透传 `tabID`、`tabType`、`tabName`、服务端排序、默认态与分页锚点；各分类独立保存列表、排序、分页和请求代次，迟到响应不会覆盖当前分类，刷新固定从锚点 `0` 开始。
+- 修复无排序菜单分类发送无效 `-1`、缓存响应缺少 `navTabInfo` 时清空已解析分类，以及同一账号返回吧页时重复重置分类状态的问题；服务端明确返回空分类时仍会立即移除失效入口。
+- 新增“隐藏通知页”持久化开关；根导航按稳定 Tab ID 处理隐藏、启动首选页与深链回退，隐藏后保留原通知导航栈和角标数据。
+- 新增官方 `docs/apps.json` 软件源与“关于”页入口；SideStore 支持一键添加，AltStore Classic 提供地址复制。生成脚本从正式 IPA 读取版本、构建号与 SHA-256，并校验 GitHub Release 附件大小和 digest，当前仅收录正式公开的 `1.1.9 (19)`。
+- 看图器为 Hero 呈现/关闭与分页转场增加幂等收口、前后台中断处理和 watchdog；被取消的呈现会释放会话，关闭期间拒绝迟到的 `picpage` 响应，取消下拉仍可继续使用。
+- iPhone 17 Pro / iOS 26.5 使用 `-p41Scenario` 离线虚构场景验证隐藏通知页、软件源复制，以及打开/关闭图片时切后台后恢复、滚动和再次打开关闭；iPad Pro 13 验证分类加载及“作品 → 帖子 → 返回”保留标签，截图位于 `build/P71QA/forum-category-ipad.jpg`。
+- 工程版本升级为 `1.2.0 (20)`；CHANGELOG、README、发布元数据指南、`latest-release.json` 与本机 `RELEASE_NOTE_1.2.0.md` 已同步，正式 IPA 尚未上传，发布元数据附件大小保持 `null`。
+- 全量本机离线 XCTest **404/404** 通过、0 失败、0 跳过；Python 软件源与工程生成测试 **9/9** 通过。清理 Release DerivedData 后执行 `./scripts/build_ipa.sh`：退出码 0、0 告警，产物为 9,671,818 bytes，SHA-256 `51462db3551fe630bc94ea95f5c7b5a75c6077c2d8786f6c70f82d41221f3f5c`。
+- 模拟器验证的是 DEBUG 离线虚构数据与转场状态收口，不能证明真实设备上的随机卡死已完全消失；SideStore 一键添加未在已安装 SideStore 的设备上实测，正式 `1.2.0` 软件源条目需待 IPA 上传后生成。
